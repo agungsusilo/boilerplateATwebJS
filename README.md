@@ -34,9 +34,10 @@ Sesuaikan isi `.env` sesuai kebutuhan:
 ```
 BROWSER=chrome          # chrome | firefox | edge
 HEADLESS=false          # true untuk jalan tanpa UI browser
-BASE_URL=https://www.google.com
+BASE_URL=https://www.wikipedia.org
 IMPLICIT_WAIT_MS=0
 EXPLICIT_WAIT_MS=10000
+SLOWMO_MS=0             # jeda (ms) tiap aksi (open/click/type), buat lihat prosesnya pelan-pelan
 ```
 
 ## Menjalankan Test
@@ -131,21 +132,12 @@ class LoginPage extends BasePage {
 module.exports = LoginPage;
 ```
 
-3. Daftarkan page object baru di `support/world.js`, di method `initPages()`:
-
-```js
-const LoginPage = require('../pages/LoginPage');
-// ...
-initPages() {
-  this.pages.google = new GooglePage(this.driver);
-  this.pages.login = new LoginPage(this.driver);
-}
-```
+3. Tidak perlu mendaftarkan apa pun di `support/world.js` — file itu otomatis men-scan `pages/` dan mendaftarkan `LoginPage.js` sebagai `this.pages.login`.
 
 4. Tulis skenario Gherkin di `test/login.feature`, lalu step definition-nya di `stepDefinition/login.steps.js` yang memanggil `this.pages.login`.
 
 ## Catatan
 
 - Run pertama kali bisa lebih lambat karena Selenium Manager perlu mengunduh driver binary (chromedriver/geckodriver). Setelah itu, driver sudah tersimpan di cache (`~/.cache/selenium`) dan run selanjutnya jauh lebih cepat.
-- Contoh test memakai `google.com` (`GooglePage.open()` membuka URL absolut, tidak bergantung pada `BASE_URL`).
+- Contoh test memakai `wikipedia.org` (`WikipediaPage.open()` membuka URL absolut, tidak bergantung pada `BASE_URL`). Dipilih karena ramah automation (tidak ada captcha/anti-bot untuk pencarian biasa) — situs search engine komersial (Google, Bing, Brave, dll.) umumnya memblokir atau menyamarkan hasil untuk traffic otomatis.
 - `BASE_URL` di `.env` dipakai untuk halaman yang dibuka lewat path relatif (lihat `BasePage.open()`); isi sesuai target web yang ingin diotomasi kalau page object-mu memakai path relatif.

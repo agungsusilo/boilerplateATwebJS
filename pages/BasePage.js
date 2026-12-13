@@ -7,10 +7,17 @@ class BasePage {
     this.driver = driver;
   }
 
+  async pause() {
+    if (config.slowMoMs > 0) {
+      await this.driver.sleep(config.slowMoMs);
+    }
+  }
+
   async open(path = '/') {
     const url = /^https?:\/\//i.test(path) ? path : `${config.baseUrl}${path}`;
     logger.log(`Opening page: ${url}`);
     await this.driver.get(url);
+    await this.pause();
   }
 
   async waitForElement(locator, timeout = config.explicitWaitMs) {
@@ -22,6 +29,7 @@ class BasePage {
     await this.driver.wait(until.elementIsVisible(element), config.explicitWaitMs);
     logger.log(`Clicking element: ${locator}`);
     await element.click();
+    await this.pause();
   }
 
   async type(locator, text) {
@@ -29,6 +37,7 @@ class BasePage {
     await element.clear();
     logger.log(`Filling element ${locator} with: "${text}"`);
     await element.sendKeys(text);
+    await this.pause();
   }
 
   async getText(locator) {
