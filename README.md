@@ -65,30 +65,28 @@ Report Allure menampilkan tiap scenario beserta step Gherkin-nya, **execution lo
 
 ```
 config/
-  config.js                 # baca environment variable (.env)
-cucumber.js                 # konfigurasi Cucumber.js (paths, formatter Allure, dll)
+  config.js        # baca environment variable (.env)
+cucumber.js         # konfigurasi Cucumber.js (paths, formatter Allure, dll)
 test/
-  google.feature              # test case dalam format Gherkin
-  checkout.feature             # contoh skenario multi-step (login -> cart -> checkout)
+  *.feature          # test case dalam format Gherkin, satu file per fitur
 stepDefinition/
-  google.steps.js             # implementasi tiap baris Gherkin (Given/When/Then)
-  checkout.steps.js            # step definition untuk skenario checkout
+  *.steps.js         # implementasi tiap baris Gherkin (Given/When/Then), satu file per fitur
 locator/
-  googleLocator.js            # locator per halaman (By.id/By.css/By.name/By.xpath, dll)
-  loginLocator.js, inventoryLocator.js, cartLocator.js, checkoutLocator.js
+  *Locator.js        # locator (By.id/By.css/By.name/By.xpath, dll), satu file per halaman
 pages/
-  BasePage.js                 # method dasar: open, click, type, waitForElement, dll
-  GooglePage.js                 # page object, pakai locator dari folder locator/
-  LoginPage.js, InventoryPage.js, CartPage.js, CheckoutPage.js  # page object per halaman checkout
+  BasePage.js        # method dasar: open, click, type, waitForElement, dll (satu-satunya file bukan page object)
+  *Page.js            # page object per halaman, pakai locator dari folder locator/
 drivers/
-  driverFactory.js            # factory pembuat WebDriver per browser
+  driverFactory.js   # factory pembuat WebDriver per browser
 support/
-  world.js                    # CustomWorld: menyimpan driver & instance page per scenario
-  hooks.js                    # Before/After: setup-teardown driver, attach log & screenshot ke Allure
+  world.js            # CustomWorld: auto-discover semua *Page.js di pages/ lalu daftarkan ke this.pages
+  hooks.js            # Before/After: setup-teardown driver, attach log & screenshot ke Allure
 utils/
-  logger.js                   # kumpulkan execution log tiap aksi, di-attach ke Allure di akhir scenario
-reports/                      # allure-results/ (mentah) & allure-report/ (HTML, auto-generated)
+  logger.js           # kumpulkan execution log tiap aksi, di-attach ke Allure di akhir scenario
+reports/               # allure-results/ (mentah) & allure-report/ (HTML, auto-generated)
 ```
+
+> `support/world.js` men-scan folder `pages/` secara otomatis saat di-load (nama file `XyzPage.js` jadi key `this.pages.xyz`) — jadi menambah page object baru **tidak perlu mengedit `world.js`**, cukup tambah file baru di `pages/`. Ini sengaja dibuat begini supaya branch dengan scenario tambahan (mis. `branch-asus`) tidak bikin merge conflict di `world.js` saat digabung ke `main`.
 
 ## Alur Kerja BDD di Boilerplate Ini
 
