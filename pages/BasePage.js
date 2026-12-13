@@ -1,5 +1,6 @@
 const { until } = require('selenium-webdriver');
-const config = require('../../config/config');
+const config = require('../config/config');
+const logger = require('../utils/logger');
 
 class BasePage {
   constructor(driver) {
@@ -7,7 +8,9 @@ class BasePage {
   }
 
   async open(path = '/') {
-    await this.driver.get(`${config.baseUrl}${path}`);
+    const url = /^https?:\/\//i.test(path) ? path : `${config.baseUrl}${path}`;
+    logger.log(`Opening page: ${url}`);
+    await this.driver.get(url);
   }
 
   async waitForElement(locator, timeout = config.explicitWaitMs) {
@@ -17,18 +20,25 @@ class BasePage {
   async click(locator) {
     const element = await this.waitForElement(locator);
     await this.driver.wait(until.elementIsVisible(element), config.explicitWaitMs);
+    logger.log(`Clicking element: ${locator}`);
     await element.click();
   }
 
   async type(locator, text) {
     const element = await this.waitForElement(locator);
     await element.clear();
+    logger.log(`Filling element ${locator} with: "${text}"`);
     await element.sendKeys(text);
   }
 
   async getText(locator) {
     const element = await this.waitForElement(locator);
     return element.getText();
+  }
+
+  async getAttribute(locator, name) {
+    const element = await this.waitForElement(locator);
+    return element.getAttribute(name);
   }
 
   async isDisplayed(locator, timeout = 2000) {

@@ -2,7 +2,7 @@ const { Builder } = require('selenium-webdriver');
 const chrome = require('selenium-webdriver/chrome');
 const firefox = require('selenium-webdriver/firefox');
 const edge = require('selenium-webdriver/edge');
-const config = require('../../config/config');
+const config = require('../config/config');
 
 function buildChromeOptions() {
   const options = new chrome.Options();
