@@ -6,5 +6,6 @@ module.exports = {
     formatOptions: {
       resultsDir: 'reports/allure-results',
     },
+    retry: 1, // absorb transient network flakiness against external sites
   },
 };
